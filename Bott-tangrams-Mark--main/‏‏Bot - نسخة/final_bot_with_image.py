@@ -155,6 +155,56 @@ setup_analytics_commands(bot, usage_analytics, ADMIN_IDS)
 
 print("✅ تم تفعيل: الإشعارات الفورية + جدول الامتحانات + إحصائيات الاستخدام")
 
+# ══════════════════════════════════════
+# تعيين قائمة أوامر البوت (Bot Menu)
+# ══════════════════════════════════════
+def setup_bot_commands():
+    """تعيين قائمة الأوامر التي تظهر في قائمة البوت"""
+    try:
+        from telebot.types import BotCommand, BotCommandScopeDefault, BotCommandScopeChat
+        
+        # أوامر المستخدمين العاديين
+        user_commands = [
+            BotCommand("start", "🏠 البدء والقائمة الرئيسية"),
+            BotCommand("help", "📖 دليل استخدام البوت"),
+            BotCommand("top", "🏆 عرض أفضل 3 طلاب"),
+            BotCommand("notify", "🔔 تفعيل الإشعارات الفورية"),
+            BotCommand("notify_status", "📊 حالة اشتراكك في الإشعارات"),
+            BotCommand("exams", "📅 عرض جدول الامتحانات"),
+            BotCommand("exam_remind", "⏰ تفعيل تذكيرات الامتحانات"),
+            BotCommand("exam_unremind", "🔕 إلغاء تذكيرات الامتحانات"),
+            BotCommand("analyze", "🔍 تحليل ذكي لنقاط ضعفك"),
+            BotCommand("plan", "📚 خطة دراسة مخصصة لك"),
+            BotCommand("ask", "🤖 اسأل أي سؤال أكاديمي"),
+        ]
+        
+        # تعيين الأوامر الافتراضية لجميع المستخدمين
+        bot.set_my_commands(user_commands, scope=BotCommandScopeDefault())
+        
+        # أوامر إضافية للمشرفين
+        admin_commands = user_commands + [
+            BotCommand("admin", "👨‍💼 لوحة تحكم الإدارة"),
+            BotCommand("backup", "💾 نسخ احتياطي فوري"),
+            BotCommand("backup_status", "📊 حالة النسخ الاحتياطي"),
+            BotCommand("upload", "📤 رفع ملفات"),
+            BotCommand("add_exam", "➕ إضافة امتحان جديد"),
+        ]
+        
+        # تعيين الأوامر للمشرفين
+        for admin_id in ADMIN_IDS:
+            try:
+                bot.set_my_commands(admin_commands, scope=BotCommandScopeChat(admin_id))
+            except Exception as e:
+                print(f"⚠️ تعذر تعيين أوامر للمشرف {admin_id}: {e}")
+        
+        print("✅ تم تعيين قائمة أوامر البوت بنجاح")
+        
+    except Exception as e:
+        print(f"⚠️ خطأ في تعيين أوامر البوت: {e}")
+
+# تنفيذ تعيين الأوامر
+setup_bot_commands()
+
 # قائمة المستخدمين
 bot_users = set()
 if os.path.exists(USERS_FILE):
