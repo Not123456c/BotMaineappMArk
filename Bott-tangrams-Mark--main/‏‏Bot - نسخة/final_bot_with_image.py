@@ -167,6 +167,7 @@ def setup_bot_commands():
         user_commands = [
             BotCommand("start", "🏠 البدء والقائمة الرئيسية"),
             BotCommand("help", "📖 دليل استخدام البوت"),
+            BotCommand("app", "📱 فتح التطبيق المصغر"),
             BotCommand("top", "🏆 عرض أفضل 3 طلاب"),
             BotCommand("notify", "🔔 تفعيل الإشعارات الفورية"),
             BotCommand("notify_status", "📊 حالة اشتراكك في الإشعارات"),
@@ -461,6 +462,70 @@ def convert_arabic_digits(text):
     western_digits = '0123456789'
     table = str.maketrans(arabic_digits, western_digits)
     return str(text).translate(table)
+
+# ══════════════════════════════════════
+# Mini App Integration
+# ══════════════════════════════════════
+
+MINI_APP_URL = os.environ.get("MINI_APP_URL", "")
+
+@bot.message_handler(commands=['app', 'webapp', 'miniapp'])
+def open_mini_app(message):
+    """فتح Mini App داخل Telegram"""
+    if not MINI_APP_URL:
+        bot.send_message(
+            message.chat.id,
+            "⚠️ تطبيق Mini App غير مُعد حالياً.\n"
+            "تواصل مع المسؤول لتفعيله.",
+            parse_mode="Markdown"
+        )
+        return
+    
+    markup = types.InlineKeyboardMarkup()
+    markup.add(
+        types.InlineKeyboardButton(
+            text="📱 فتح التطبيق",
+            web_app=types.WebAppInfo(url=MINI_APP_URL)
+        )
+    )
+    markup.add(
+        types.InlineKeyboardButton(
+            text="❓ ما هو Mini App؟",
+            callback_data="miniapp_info"
+        )
+    )
+    
+    bot.send_message(
+        message.chat.id,
+        "🎓 *تطبيق النتائج الجامعية*\n\n"
+        "📱 واجهة جميلة وسهلة لعرض نتائجك!\n\n"
+        "✨ *المميزات:*\n"
+        "• عرض جميع النتائج والدرجات\n"
+        "• إحصائيات شاملة ورسوم بيانية\n"
+        "• قائمة الأوائل\n"
+        "• جدول الامتحانات\n"
+        "• مشاركة النتائج\n\n"
+        "👇 اضغط الزر لفتح التطبيق:",
+        parse_mode="Markdown",
+        reply_markup=markup
+    )
+
+@bot.callback_query_handler(func=lambda call: call.data == "miniapp_info")
+def miniapp_info_callback(call):
+    """معلومات عن Mini App"""
+    bot.answer_callback_query(call.id)
+    bot.send_message(
+        call.message.chat.id,
+        "📱 *ما هو Mini App؟*\n\n"
+        "هو تطبيق ويب صغير يعمل داخل Telegram مباشرة!\n\n"
+        "🎯 *لماذا استخدمه؟*\n"
+        "• واجهة أجمل وأسهل\n"
+        "• رسوم بيانية تفاعلية\n"
+        "• تجربة مستخدم أفضل\n"
+        "• ربط حسابك مرة واحدة فقط\n\n"
+        "💡 جرّب الآن! أرسل /app",
+        parse_mode="Markdown"
+    )
 
 def send_student_result(chat_id, student_id):
     try:
